@@ -305,7 +305,8 @@ async def _submit_xai_video_payload(api_key: str, base_url: str, endpoint: str, 
             await asyncio.sleep(DEFAULT_POLL_INTERVAL_SECONDS)
             elapsed += DEFAULT_POLL_INTERVAL_SECONDS
         else:
-            return _xai_error(f"Timed out waiting for xAI video request after {DEFAULT_TIMEOUT_SECONDS}s", "timeout", prompt,
+            return _xai_error(f"Timed out waiting for xAI video request {request_id} after {DEFAULT_TIMEOUT_SECONDS}s; "
+                              "it may still finish and be billed", "timeout", prompt,
                               model=resolved_model)
     if status != "done":
         message = (body.get("error", {}) or {}).get("message") or body.get("message")

@@ -97,6 +97,13 @@ class TestXAIEndpoint:
         assert _last_post(captured)["url"].endswith("/videos/generations")
         assert result["modality"] == "text"
 
+    def test_timeout_names_the_paid_job(self, xai_provider, monkeypatch):
+        async def pending(self, url, **kwargs):
+            return _FakeResponse(200, {"status": "pending"})
+        monkeypatch.setattr(_FakeAsyncClient, "get", pending)
+        result = xai_provider[0].generate("a dog on a skateboard")
+        assert result["error_type"] == "timeout" and "req-123" in result["error"]
+
     def test_image_to_video_hits_generations(self, xai_provider):
         provider, captured = xai_provider
         result = provider.generate(
